@@ -165,7 +165,16 @@ python scripts/fireworks.py validate architecture mine.json   # schema + semanti
 python scripts/fireworks.py render   architecture mine.json out\mine.svg
 python scripts/fireworks.py check    out\mine.svg             # geometry assertion
 node   scripts/svg2png-core.js .\out
+python scripts/fireworks.py export-html out\mine.svg out\mine.html
 ```
+
+The HTML export is a self-contained offline viewer — zoom, pan, theme toggle,
+copy-SVG and SVG/PNG export, with no external requests. It opens by double-click
+and travels as one file, which makes it the format to hand someone who wants to
+look closely rather than just glance.
+
+HTML 匯出是自足的離線檢視器（縮放、平移、主題切換、匯出），無任何外部請求，
+雙擊即開、單檔可攜，適合給需要細看的人。
 
 A green `check` plus a visual look at the PNG is the completion bar. `render`
 succeeding alone is not enough — look at the image.

@@ -105,6 +105,44 @@ json.dump(d, open('mine.json', 'w', encoding='utf-8'), ensure_ascii=False, inden
 Only widen a box or move a row once the content no longer fits, and re-run
 `render` after each change — it is the fastest collision oracle available.
 
+## Trap 4 — `check` Passing Does Not Mean the Diagram Is Readable
+
+`fireworks.py check` validates XML, markers, composition budgets and geometry. It
+does **not** look at the rendered result. A diagram can return `ok: true` on all
+four checks and still be unusable.
+
+`check` 驗證 XML、marker、構圖預算與幾何，但**不會**看渲染結果。
+四項全過的圖仍可能無法使用。
+
+Observed on 2026-08-28 while drawing the Claude Code session loop at style 2, all
+with `check ok = true`:
+
+- `cylinder` — the shape's top and bottom ellipses were drawn straight through a
+  two-line label, striking out the second line
+- `terminal` — the decorative `$` prompt glyph landed on top of the node label
+- `folder` — both the label and sublabel rendered *outside* the folder body,
+  overlapping the container border below it
+
+Root cause: the decorative `kind` shapes reserve their text box for one short
+Latin line. A `label` + `sublabel` pair, especially with CJK, overflows it.
+
+根因：裝飾性 `kind` 形狀只為一行短英文預留文字空間，
+`label` + `sublabel` 兩行（尤其是中文）會溢出。
+
+**Rule: for any node carrying a `sublabel`, use `rect` or `double_rect`.** Reserve
+`cylinder`, `terminal`, `folder` and the other decorative kinds for single short
+labels. `speech` tolerates two lines; those three do not.
+
+**規則：任何帶 `sublabel` 的節點一律用 `rect` 或 `double_rect`。**
+
+**Always look at the exported PNG before reporting the diagram done** — this is
+working rule 2 (`verified = done`) applied to diagrams, and it is the only gate
+that catches this class of defect. The skill's own workflow step 12 says the same.
+Report `visual_review: passed` only after actually loading the image.
+
+**回報完成前一定要看過匯出的 PNG** —— 這是把工作規則 2（驗證才算完成）套用在圖表上，
+也是唯一能攔下這類缺陷的關卡。
+
 ## Traditional Chinese Labels
 
 CJK renders correctly in SVG and in PNG via the Chrome path; verified with mixed

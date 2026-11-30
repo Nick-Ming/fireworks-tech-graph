@@ -143,6 +143,26 @@ Report `visual_review: passed` only after actually loading the image.
 **回報完成前一定要看過匯出的 PNG** —— 這是把工作規則 2（驗證才算完成）套用在圖表上，
 也是唯一能攔下這類缺陷的關卡。
 
+## Trap 5 — Fill Colours Need a Key
+
+`check` asks for a legend for arrow types only. A spec can colour its boxes five
+ways and never say what a colour means. Observed on 2026-11-28: a routes diagram
+used fill colours for status, and the reader had to ask twice what the boxes meant.
+
+`check` 只要求箭頭類型的圖例。規格檔可以用五種顏色填方塊，卻完全不說明顏色的意思。
+2026-11-28 的實例：一張途徑圖用填色表示狀態，讀者問了兩次色塊的意思。
+
+**Rule: each fill colour has one meaning, and a colour key names it.** When the nodes
+use two or more fill colours, add a container whose id is `key`, holding one small
+node per colour with the meaning as its label. Run the check before rendering:
+
+**規則：每個填色只有一個意思，並由顏色圖例說明。** 節點使用兩種以上填色時，
+加一個 id 為 `key` 的容器，每種顏色放一個小節點，標籤寫它的意思。渲染前先執行檢查：
+
+```powershell
+py -I scripts/colour_key_check.py mine.json   # FAIL names a colour with no key entry, or with two
+```
+
 ## Traditional Chinese Labels
 
 CJK renders correctly in SVG and in PNG via the Chrome path; verified with mixed

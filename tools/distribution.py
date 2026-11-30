@@ -21,7 +21,8 @@ MIRROR = ROOT / "skills" / "fireworks-tech-graph"
 
 def _npm_pack(*arguments: str) -> list[dict[str, object]]:
     process = subprocess.run(
-        ["npm", "pack", *arguments, "--json"],
+        # On Windows npm is npm.cmd, which subprocess does not find by the bare name.
+        [shutil.which("npm") or "npm", "pack", *arguments, "--json"],
         cwd=ROOT,
         text=True,
         capture_output=True,

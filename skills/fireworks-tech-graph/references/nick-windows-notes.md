@@ -17,8 +17,22 @@ repo 位於 `C:\src\fireworks-tech-graph`；`~\.claude\skills\fireworks-tech-gra
 是指向 `skills/fireworks-tech-graph` 的 **directory junction**，因此 `git pull`
 會直接更新生效中的 skill。不要把 junction 換成複製。
 
-Local additions that must survive an upstream merge: this file and
-`scripts/svg2png-core.js` (mirrored into the repo-root `scripts/` too).
+**Edit at the repo root, then sync.** The root is the source: `skills/fireworks-tech-graph`
+is a mirror that `py tools\distribution.py --sync` deletes and rebuilds from the root, and
+`py tools\distribution.py --check` lists any difference. A file that exists only in the mirror
+is lost at the next sync, and an edit made only in the mirror leaves the root, and the next
+sync, without it (found 2026-11-30: the live skill ran a `svg2png-core.js` three months
+older than the root's).
+
+**在 repo 根目錄編輯，然後同步。** 根目錄才是來源：`skills/fireworks-tech-graph` 是鏡像，
+`py tools\distribution.py --sync` 會刪除它再從根目錄重建，`py tools\distribution.py --check`
+會列出差異。只存在於鏡像的檔案會在下次同步時消失；只改鏡像的話，根目錄和下次同步都不會有那個修改
+（2026-11-30 發現：生效中的 skill 執行的 `svg2png-core.js` 比根目錄的舊了三個月）。
+
+Local additions that must survive an upstream merge: this file, `scripts/svg2png-core.js`,
+`scripts/colour_key_check.py` with its test, `examples/ignition-mirror-stack-style9.json`,
+and the `shutil.which("npm")` line in `tools/distribution.py` (without it the tool cannot
+start npm on Windows).
 
 ## PNG Export on Windows
 

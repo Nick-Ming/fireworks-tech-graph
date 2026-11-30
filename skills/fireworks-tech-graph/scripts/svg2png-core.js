@@ -58,8 +58,11 @@ async function main() {
       await page.setViewport({ width, height, deviceScaleFactor: scale });
       await page.setContent(
         `<html><body style="margin:0;background:transparent"><img src="data:image/svg+xml;base64,${Buffer.from(svgContent).toString("base64")}" width="${width}" height="${height}"></body></html>`,
-        { waitUntil: "networkidle0" },
+        // "load" plus an explicit decode: the image is an inline data URI, so there is no network to
+        // go idle, and "networkidle0" ran past its 30 s default on Windows for large diagrams.
+        { waitUntil: "load", timeout: 120000 },
       );
+      await page.evaluate(() => Promise.all(Array.from(document.images, (img) => img.decode())));
       await page.screenshot({ path: pngPath, type: "png", omitBackground: true });
       await page.close();
       console.log(`Done: ${file} -> ${path.basename(pngPath)} (${width}x${height} @${scale}x)`);

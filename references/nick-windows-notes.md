@@ -177,6 +177,27 @@ node per colour with the meaning as its label. Run the check before rendering:
 py -I scripts/colour_key_check.py mine.json   # FAIL names a colour with no key entry, or with two
 ```
 
+## Trap 6 — Dense Diagrams: Profile, Failing Arrow, Jogs
+
+Observed on 2026-12-02 drawing a 37-node, 32-arrow electrical single line.
+
+2026-12-02 繪製 37 個節點、32 條箭頭的電力單線圖時觀察到。
+
+- `quality_profile: "showcase"` caps a diagram at 8 bends and 0 bridges. A tree with
+  many L-shaped feeds fails `render` with `TOTAL_BEND_BUDGET` / `BRIDGE_BUDGET`. Use
+  `"standard"` for dense diagrams; the geometry check still runs.
+- `render` reports `no collision-free orthogonal route` without naming the arrow. Find it
+  by rendering each arrow alone: copy the spec, keep one entry in `arrows`, render, and
+  print the ids that fail. The composition errors (`NODE_GAP`, `CONTAINER_GUTTER`) show
+  up in that loop too, so fix them first: 40 px between nodes, 20 px inside a container.
+- A `corridor_y` is only a hint and can leave a small dogleg where two lanes meet. When
+  the reader sees one, read the arrow's `d` in the SVG and pin `route_points` on the
+  y the router already chose (`[[x1, y], [x2, y]]`); the path drops to three segments.
+
+- `quality_profile: "showcase"` 限制 8 個轉折、0 個跨越；分支多的樹會失敗。密集圖用 `"standard"`。
+- `render` 不說哪條箭頭失敗：一次只留一條箭頭渲染，列出失敗的 id。
+- `corridor_y` 只是提示，可能留下小轉折；讀 SVG 的 `d`，用 `route_points` 釘在路由器選的 y 上。
+
 ## Traditional Chinese Labels
 
 CJK renders correctly in SVG and in PNG via the Chrome path; verified with mixed
